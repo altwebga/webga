@@ -7,6 +7,7 @@ export function Footer() {
           href="https://seomix.ru/about"
           target="_blank"
           rel="noopener noreferrer"
+          className="rounded-sm transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
         >
           Больше информации о нас
         </a>

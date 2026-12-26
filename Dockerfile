@@ -1,24 +1,24 @@
-# ---- deps ----
+# syntax=docker/dockerfile:1
+
+# Устанавливаем зависимости отдельно, чтобы Docker переиспользовал слой кеша.
 FROM oven/bun:1 AS deps
 WORKDIR /app
 COPY package.json bun.lock ./
 RUN bun install --frozen-lockfile
 
-# ---- build ----
+# Next.js формирует полностью статический сайт в каталоге /app/out.
 FROM oven/bun:1 AS builder
 WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 ENV NODE_ENV=production
-ENV NEXT_PUBLIC_BASE_URL=https://webga.ru
 RUN bun run build
 
-# ---- run ----
-FROM oven/bun:1 AS runner
-WORKDIR /app
-ENV NODE_ENV=production
-ENV PORT=3000
-ENV NEXT_PUBLIC_BASE_URL=https://webga.ru
-COPY --from=builder /app ./
+# В production не нужен Node/Bun-сервер: Nginx раздаёт содержимое out.
+FROM nginx:1.27-alpine AS runner
+COPY nginx.conf /etc/nginx/nginx.conf
+COPY --from=builder /app/out /usr/share/nginx/html
 EXPOSE 3000
-CMD ["bun", "run", "start"]
+HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
+  CMD wget -qO- http://127.0.0.1:3000/ >/dev/null || exit 1
+CMD ["nginx", "-g", "daemon off;"]

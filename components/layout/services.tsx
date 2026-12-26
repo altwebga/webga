@@ -3,7 +3,6 @@
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { useEffect, useState } from "react";
 import Image from "next/image";
-import { motion, type Variants } from "motion/react";
 
 import { Button } from "@/components/ui/button";
 import type { CarouselApi } from "@/components/ui/carousel";
@@ -66,7 +65,7 @@ const defaultServicesItems: ServicesItem[] = [
         </ul>
       </div>
     ),
-    image: "/img/web.png",
+    image: "/img/web.webp",
   },
   {
     id: "item-2",
@@ -99,7 +98,7 @@ const defaultServicesItems: ServicesItem[] = [
         </ul>
       </div>
     ),
-    image: "/img/seo.png",
+    image: "/img/seo.webp",
   },
   {
     id: "item-3",
@@ -133,7 +132,7 @@ const defaultServicesItems: ServicesItem[] = [
         </ul>
       </div>
     ),
-    image: "/img/ads.png",
+    image: "/img/ads.webp",
   },
   {
     id: "item-4",
@@ -166,7 +165,7 @@ const defaultServicesItems: ServicesItem[] = [
         </ul>
       </div>
     ),
-    image: "/img/brand.png",
+    image: "/img/brand.webp",
   },
   {
     id: "item-5",
@@ -193,7 +192,7 @@ const defaultServicesItems: ServicesItem[] = [
         </ul>
       </div>
     ),
-    image: "/img/services.png",
+    image: "/img/services.webp",
   },
   {
     id: "item-6",
@@ -220,7 +219,7 @@ const defaultServicesItems: ServicesItem[] = [
         </ul>
       </div>
     ),
-    image: "/img/smm.png",
+    image: "/img/smm.webp",
   },
 ];
 
@@ -238,26 +237,6 @@ interface ServicesProps {
   title?: string;
   items?: ServicesItem[];
 }
-
-// Animation variants
-const containerVariants: Variants = {
-  hidden: { opacity: 0 },
-  visible: {
-    opacity: 1,
-    transition: {
-      staggerChildren: 0.1,
-    },
-  },
-};
-
-const itemVariants: Variants = {
-  hidden: { opacity: 0, y: 30 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: { type: "spring", stiffness: 300, damping: 24 },
-  },
-};
 
 function Services({
   title = "Наши услуги",
@@ -286,13 +265,9 @@ function Services({
   }, [carouselApi]);
 
   return (
-    <SectionContainer id="services" className="scroll-mt-14 md:scroll-mt-20">
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, margin: "-100px" }}
-      >
-        <div className="mb-8 flex items-center justify-between md:flex-row md:items-end">
+    <SectionContainer id="services">
+      <div>
+        <div className="mb-8 flex items-end justify-between gap-4">
           <Heading as="h2" title={title} />
           <div className="flex shrink-0 items-center justify-center gap-2">
             <Button
@@ -300,60 +275,50 @@ function Services({
               variant="outline"
               onClick={() => carouselApi?.scrollPrev()}
               disabled={!canScrollPrev}
-              className="disabled:pointer-events-auto"
+              aria-label="Предыдущие услуги"
             >
-              <ArrowLeft className="size-5" />
+              <ArrowLeft className="size-5" aria-hidden="true" />
             </Button>
             <Button
               size="icon"
               variant="outline"
               onClick={() => carouselApi?.scrollNext()}
               disabled={!canScrollNext}
-              className="disabled:pointer-events-auto"
+              aria-label="Следующие услуги"
             >
-              <ArrowRight className="size-5" />
+              <ArrowRight className="size-5" aria-hidden="true" />
             </Button>
           </div>
         </div>
-      </motion.div>
-      <div className="container mx-auto overflow-hidden">
+      </div>
+      <div className="mx-auto min-w-0 overflow-hidden">
         <Carousel setApi={setCarouselApi} opts={defaultCarouselOptions}>
-          <motion.div
-            variants={containerVariants}
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, margin: "-50px" }}
-          >
-            <CarouselContent>
+          <CarouselContent>
               {items.map((item) => (
                 <CarouselItem
                   key={item.id}
                   className="pl-5 md:basis-1/2 lg:basis-1/4"
                 >
-                  <motion.div variants={itemVariants} className="h-full">
+                  <div className="h-full">
                     <Dialog>
                       <DialogTrigger asChild>
-                        <div className="group flex flex-col justify-between h-full cursor-pointer hover:bg-accent/50 p-4 rounded-xl transition-colors border border-transparent hover:border-border">
+                        <button
+                          type="button"
+                          className="group flex h-full w-full flex-col justify-between rounded-xl border border-transparent p-4 text-left transition-colors hover:border-border hover:bg-accent/35 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                        >
                           <div>
                             <div className="flex aspect-square bg-accent-foreground text-clip rounded-xl overflow-hidden">
                               <div className="flex-1">
-                                <motion.div
-                                  whileHover={{ scale: 1.05 }}
-                                  transition={{
-                                    type: "spring",
-                                    stiffness: 400,
-                                    damping: 30,
-                                  }}
-                                  className="relative size-full origin-bottom py-6"
-                                >
+                                <div className="relative size-full origin-bottom py-6 transition-transform duration-300 group-hover:scale-[1.03]">
                                   <Image
                                     src={item.image}
                                     alt={item.title}
-                                    width={400}
-                                    height={400}
+                                    width={960}
+                                    height={1200}
                                     className="size-full rounded-lg object-contain object-center drop-shadow-md"
+                                    sizes="(max-width: 767px) calc(100vw - 5rem), (max-width: 1023px) 44vw, 22vw"
                                   />
-                                </motion.div>
+                                </div>
                               </div>
                             </div>
                           </div>
@@ -365,11 +330,11 @@ function Services({
                           </div>
                           <div className="mt-auto flex items-center text-sm font-semibold text-primary">
                             Подробнее{" "}
-                            <ArrowRight className="ml-2 size-4 transition-transform group-hover:translate-x-1" />
+                            <ArrowRight className="ml-2 size-4" aria-hidden="true" />
                           </div>
-                        </div>
+                        </button>
                       </DialogTrigger>
-                      <DialogContent className="sm:max-w-[600px]">
+                      <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto overscroll-contain sm:max-w-[600px]">
                         <DialogHeader>
                           <DialogTitle className="text-2xl">
                             {item.title}
@@ -384,7 +349,7 @@ function Services({
                               key={link.title}
                               asChild
                               variant="outline"
-                              className="flex items-center gap-2  w-full md:w-auto min-w-32 h-12"
+                              className="flex h-12 w-full min-w-32 items-center gap-2 md:w-auto"
                             >
                               <a
                                 href={`${link.url}?text=${encodeURIComponent(`Здравствуйте! Меня интересует: ${item.title}`)}`}
@@ -393,10 +358,11 @@ function Services({
                               >
                                 <Image
                                   src={link.icon}
-                                  alt={link.title}
+                                  alt=""
                                   width={20}
                                   height={20}
-                                  className="w-5 h-5"
+                                  className="size-5"
+                                  aria-hidden="true"
                                 />
                                 {link.title}
                               </a>
@@ -405,11 +371,10 @@ function Services({
                         </div>
                       </DialogContent>
                     </Dialog>
-                  </motion.div>
+                  </div>
                 </CarouselItem>
               ))}
-            </CarouselContent>
-          </motion.div>
+          </CarouselContent>
         </Carousel>
       </div>
     </SectionContainer>

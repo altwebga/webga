@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 
-export function useScrollspy(ids: string[], offset: number = 0) {
+export function useScrollspy(ids: readonly string[], offset: number = 0) {
   const [activeId, setActiveId] = useState<string>("");
 
   useEffect(() => {
@@ -9,18 +9,13 @@ export function useScrollspy(ids: string[], offset: number = 0) {
         entries.forEach((entry) => {
           if (entry.isIntersecting) {
             setActiveId(entry.target.id);
-            
-            // Обновляем hash в URL без перезагрузки страницы (replaceState не засоряет историю)
-            if (entry.target.id) {
-              const hash = `#${entry.target.id}`;
-              if (window.location.hash !== hash) {
-                window.history.replaceState(null, "", hash);
-              }
-            }
           }
         });
       },
-      { rootMargin: `-${offset}px 0px 0px 0px`, threshold: 0.3 }
+      {
+        rootMargin: `-${offset}px 0px -55% 0px`,
+        threshold: 0.15,
+      },
     );
 
     ids.forEach((id) => {

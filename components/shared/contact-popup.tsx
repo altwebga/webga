@@ -65,24 +65,23 @@ export function ContactPopup({
         </DialogHeader>
         <div className="flex flex-col gap-6">
           {socialLinks.map((link) => (
-            <a
-              key={link.title}
-              href={`${link.url}?text=${encodeURIComponent(textLink)}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-center gap-4 cursor-pointer"
-            >
-              <Image
-                src={link.icon}
-                alt={link.title}
-                width={28}
-                height={28}
-                loading="eager"
-              />
-              <DialogClose asChild>
-                <p className="text-lg">{link.title}</p>
-              </DialogClose>
-            </a>
+            <DialogClose asChild key={link.title}>
+              <a
+                href={`${link.url}?text=${encodeURIComponent(textLink)}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex min-h-12 items-center gap-4 rounded-lg border border-border px-4 py-3 transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+              >
+                <Image
+                  src={link.icon}
+                  alt=""
+                  width={28}
+                  height={28}
+                  aria-hidden="true"
+                />
+                <span className="text-lg">{link.title}</span>
+              </a>
+            </DialogClose>
           ))}
         </div>
       </DialogContent>

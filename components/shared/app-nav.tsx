@@ -14,26 +14,25 @@ import Link from "next/link";
 import { useState } from "react";
 
 import { useScrollspy } from "@/hooks/use-scrollspy";
-import { motion } from "motion/react";
-
-const baseURL = process.env.NEXT_PUBLIC_BASE_URL || "http://localhost:3000";
 
 const navLinks = [
-  { title: "Главная", href: `${baseURL}/#hero`, id: "hero" },
-  { title: "Услуги", href: `${baseURL}/#services`, id: "services" },
-  { title: "Как мы работаем", href: `${baseURL}/#process`, id: "process" },
-  { title: "Контакты", href: `${baseURL}/#cta`, id: "cta" },
+  { title: "Главная", href: "/#hero", id: "hero" },
+  { title: "Услуги", href: "/#services", id: "services" },
+  { title: "Как мы работаем", href: "/#process", id: "process" },
+  { title: "Контакты", href: "/#cta", id: "cta" },
 ];
+
+const navIds = navLinks.map((link) => link.id);
 
 function MobileNav() {
   const [open, setOpen] = useState(false);
-  const activeId = useScrollspy(navLinks.map((l) => l.id).filter(Boolean), 100);
+  const activeId = useScrollspy(navIds, 80);
 
   return (
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger asChild>
-        <Button variant="outline">
-          <Menu />
+        <Button variant="outline" className="h-11 px-3">
+          <Menu aria-hidden="true" />
           <span className="ml-2">Меню</span>
         </Button>
       </SheetTrigger>
@@ -50,22 +49,10 @@ function MobileNav() {
                 <li key={link.title}>
                   <Link
                     href={link.href}
-                    onClick={(e) => {
-                      setOpen(false);
-                      if (link.href.includes("#")) {
-                        e.preventDefault();
-                        const id = link.href.split("#")[1];
-                        setTimeout(() => {
-                          const el = document.getElementById(id);
-                          if (el) {
-                            el.scrollIntoView({ behavior: "smooth" });
-                            window.history.pushState(null, "", link.href);
-                          }
-                        }, 300);
-                      }
-                    }}
+                    onClick={() => setOpen(false)}
+                    aria-current={isActive ? "location" : undefined}
                     className={cn(
-                      "text-lg transition-colors hover:text-primary relative",
+                      "relative flex min-h-11 items-center rounded-sm text-lg transition-colors hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring",
                       isActive
                         ? "text-primary font-medium"
                         : "text-muted-foreground",
@@ -73,15 +60,7 @@ function MobileNav() {
                   >
                     {link.title}
                     {isActive && (
-                      <motion.span
-                        layoutId="activeMobileLink"
-                        className="absolute -bottom-2 left-0 w-full h-[2px] bg-primary"
-                        transition={{
-                          type: "spring",
-                          stiffness: 300,
-                          damping: 30,
-                        }}
-                      />
+                      <span className="absolute bottom-0 left-0 h-0.5 w-full bg-primary" />
                     )}
                   </Link>
                 </li>
@@ -95,7 +74,7 @@ function MobileNav() {
 }
 
 function DesktopNav() {
-  const activeId = useScrollspy(navLinks.map((l) => l.id).filter(Boolean), 100);
+  const activeId = useScrollspy(navIds, 80);
 
   return (
     <nav>
@@ -107,29 +86,15 @@ function DesktopNav() {
             <li key={link.title}>
               <Link
                 href={link.href}
-                onClick={(e) => {
-                  if (link.href.includes("#")) {
-                    e.preventDefault();
-                    const id = link.href.split("#")[1];
-                    const el = document.getElementById(id);
-                    if (el) {
-                      el.scrollIntoView({ behavior: "smooth" });
-                      window.history.pushState(null, "", link.href);
-                    }
-                  }
-                }}
+                aria-current={isActive ? "location" : undefined}
                 className={cn(
-                  "text-sm font-medium transition-colors hover:text-primary relative py-2",
+                  "relative flex min-h-11 items-center rounded-sm py-2 text-sm font-medium transition-colors hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring",
                   isActive ? "text-primary" : "text-muted-foreground",
                 )}
               >
                 {link.title}
                 {isActive && (
-                  <motion.span
-                    layoutId="activeDesktopLink"
-                    className="absolute bottom-0 left-0 w-full h-[2px] bg-primary"
-                    transition={{ type: "spring", stiffness: 300, damping: 30 }}
-                  />
+                  <span className="absolute bottom-0 left-0 h-0.5 w-full bg-primary" />
                 )}
               </Link>
             </li>
